@@ -8,6 +8,7 @@ It is the Linux version of the well-known AutoHotkey workaround for Windows 10.
 
 - Windows minimize, switch or resize while you are just moving the pointer.
 - The app grid opens by itself.
+- Random letters such as `d` or `b` appear while you scroll, for example in the GNOME search bar.
 - `lsusb` shows `1c4f:0063` (SiGma Micro), the keyboard used on the Hi10 X.
 - The same thing happened on Windows.
 
@@ -31,26 +32,28 @@ Do not use `sudo`: shortcuts belong to your user.
 
 ## Why it happens
 
-The touchpad does not tell Linux that it is a touchpad: it shows up as a plain USB mouse, and the keyboard firmware handles gestures by itself. When it mistakes one finger for three, it types a Windows shortcut such as Win+D.
+The touchpad does not tell Linux that it is a touchpad: it shows up as a plain USB mouse, and the keyboard firmware handles gestures by itself. When it mistakes one finger for three, it types a Windows shortcut. On the Hi10 X, for example, swiping down from the top edge sends Win+D.
 
 For the same reason the touchpad settings in GNOME and libinput have no effect on it. The system only sees normal key presses.
 
 ## What it changes
 
-It removes these shortcuts wherever GNOME uses them, and saves the old values first:
+It takes these shortcuts away from their normal action, and saves the old values first:
 
 | Shortcut | What GNOME does with it by default |
 |---|---|
 | Super+A | open the app grid |
 | Super+Tab | switch application |
 | Super+Up / Super+Down | maximize / restore |
-| Super+D, Super+B | usually nothing, removed if you assigned them |
+| Super+D, Super+B | usually nothing |
+
+The shortcuts are then assigned to "switch to workspace 12", which does nothing because that workspace does not exist. This matters: if they were simply unassigned, the key would reach the app and type a stray `d`, `b` or `a`.
 
 You also lose these shortcuts on the real keyboard. **Alt+Tab** still works, and so does the Super key alone.
 
 ## Other desktops
 
-The script does not support them, but the idea is the same: disable those shortcuts in the keyboard settings. On KDE Plasma look in System Settings → Shortcuts.
+The script does not support them, but the idea is the same: in the keyboard settings, assign those shortcuts to an action that does nothing. Do not just remove them, or apps may type stray letters. On KDE Plasma look in System Settings → Shortcuts.
 
 ## Keys type numbers instead of letters?
 
@@ -67,7 +70,7 @@ If the pointer jumps or clicks by itself, this will not help. Owners report that
 
 ## Status
 
-Tested on a Chuwi Hi10 X with CachyOS and GNOME 51: shortcuts are disabled, stay disabled after a reboot, and `--undo` restores them. The list of phantom shortcuts comes from the owner reports below. Long-term feedback is welcome: open an issue with your model and desktop.
+Tested on a Chuwi Hi10 X with CachyOS and GNOME 51: with simulated key presses, all six shortcuts are swallowed and no stray letters are typed, and `--undo` restores the original settings. The list of phantom shortcuts comes from the owner reports below. Long-term feedback is welcome: open an issue with your model and desktop.
 
 ## References
 

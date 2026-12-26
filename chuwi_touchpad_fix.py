@@ -2,7 +2,9 @@
 """Stop phantom touchpad gestures on Chuwi detachable keyboards from hijacking GNOME.
 
 The keyboard firmware mistakes one finger for a multi-finger gesture and types
-Super+D, Super+A, Super+Tab... This removes those GNOME shortcuts.
+Super+D, Super+A, Super+Tab... This moves those shortcuts to an action that does
+nothing. Just unassigning them is not enough: apps would then receive the key
+and type a stray "d", "b" or "a".
 
   python3 chuwi_touchpad_fix.py            apply
   python3 chuwi_touchpad_fix.py --check    exit 0 if applied, 1 if not
@@ -22,7 +24,9 @@ SCHEMAS = (
     "org.gnome.mutter.keybindings",
     "org.gnome.settings-daemon.plugins.media-keys",
 )
-GHOST_KEYS = {"<super>" + key for key in ("a", "b", "d", "tab", "up", "down")}
+GHOSTS = ["<Super>a", "<Super>b", "<Super>d", "<Super>Tab", "<Super>Up", "<Super>Down"]
+# Harmless target: workspace 12 does not exist unless you really open 12 of them.
+SINK = "org.gnome.desktop.wm.keybindings switch-to-workspace-12"
 STATE_DIR = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
 BACKUP = os.path.join(STATE_DIR, "chuwi-touchpad-fix.json")
 
@@ -32,8 +36,12 @@ def gsettings(*args, check=True):
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
 
+def normalize(accelerator):
+    return accelerator.lower().replace("<mod4>", "<super>")
+
+
 def is_ghost(accelerator):
-    return accelerator.lower().replace("<mod4>", "<super>") in GHOST_KEYS
+    return normalize(accelerator) in map(normalize, GHOSTS)
 
 
 def find_changes():
@@ -42,10 +50,14 @@ def find_changes():
     for schema in SCHEMAS:
         for line in gsettings("list-recursively", schema, check=False).splitlines():
             _, key, value = line.split(" ", 2)
-            if not value.startswith("["):
+            if not value.startswith(("[", "@as [")):
                 continue
-            old = ast.literal_eval(value)
+            old = ast.literal_eval(value.removeprefix("@as "))
             new = [a for a in old if not is_ghost(a)]
+            if f"{schema} {key}" == SINK:
+                new += GHOSTS
+                if sorted(map(normalize, new)) == sorted(map(normalize, old)):
+                    continue
             if new != old:
                 changes[f"{schema} {key}"] = (value, str(new) if new else "@as []")
     return changes
@@ -61,7 +73,7 @@ def load_backup():
 def apply():
     changes = find_changes()
     if not changes:
-        print("Nothing to do: the shortcuts are already disabled.")
+        print("Nothing to do: the phantom shortcuts are already blocked.")
         return
     # Older entries win: they hold the values from before the first run.
     backup = {name: old for name, (old, _) in changes.items()} | load_backup()
