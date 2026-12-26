@@ -1,3 +1,5 @@
+**English** | [Italiano](README.it.md)
+
 # Chuwi touchpad fix for Linux: windows minimizing or switching by themselves
 
 Stops the touchpad on **Chuwi Hi10 X, Hi10 Air and similar detachable keyboards** from randomly minimizing windows, showing the desktop or opening the overview on Linux with GNOME.
