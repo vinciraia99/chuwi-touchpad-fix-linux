@@ -70,7 +70,7 @@ If the pointer jumps or clicks by itself, this will not help. Owners report that
 
 ## Status
 
-Tested on a Chuwi Hi10 X with CachyOS and GNOME 51: with simulated key presses, all six shortcuts are swallowed and no stray letters are typed, and `--undo` restores the original settings. The list of phantom shortcuts comes from the owner reports below. Long-term feedback is welcome: open an issue with your model and desktop.
+Confirmed in first real use on a Chuwi Hi10 X with CachyOS and GNOME 51. Also checked with simulated key presses: all six shortcuts are swallowed, no stray letters are typed, and `--undo` restores the original settings. The list of phantom shortcuts comes from the owner reports below. Long-term feedback is welcome: open an issue with your model and desktop.
 
 ## References
 
